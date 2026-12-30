@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "qgnet-tunnel-proxy"
+version = "0.1.0"
+description = "青果网络（QG.NET）隧道代理官方 Python 工具 · 校验隧道入口，生成 Requests 配置，离线核对 IP 白名单。"
+readme = "README.md"
+authors = [{name = "青果网络 (QG.NET)"}]
+requires-python = ">=3.10"
+keywords = ["QG.NET", "青果网络", "隧道代理", "tunnel", "proxy", "requests"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Natural Language :: Chinese (Simplified)",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Internet :: Proxy Servers",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://www.qg.net/"
+Documentation = "https://www.qg.net/doc/1879.html"
+"Tunnel service" = "https://www.qg.net/doc/1939.html"
+"Global tunnel" = "https://www.qg.net/doc/1940.html"
+
+[project.scripts]
+qgnet-tunnel-check = "qgnet_tunnel_proxy.cli:main"
+
+[project.optional-dependencies]
+requests = ["requests>=2.32.4,<3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qgnet_tunnel_proxy"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/qgnet_tunnel_proxy", "/tests", "/README.md", "/pyproject.toml"]
+exclude = ["**/__pycache__", "*.pyc"]
+
+[tool.ruff]
+line-length = 96
+target-version = "py310"

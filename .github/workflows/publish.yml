@@ -1,0 +1,51 @@
+name: Publish one package to PyPI
+
+on:
+  push:
+    tags:
+      - "qgnet-proxy-v*"
+      - "qgnet-http-proxy-v*"
+      - "qgnet-tunnel-proxy-v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Build and publish the tagged package
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Select package from tag
+        shell: bash
+        run: |
+          case "$GITHUB_REF_NAME" in
+            qgnet-proxy-v*) PACKAGE="qgnet-proxy" ;;
+            qgnet-http-proxy-v*) PACKAGE="qgnet-http-proxy" ;;
+            qgnet-tunnel-proxy-v*) PACKAGE="qgnet-tunnel-proxy" ;;
+            *) echo "Unsupported release tag: $GITHUB_REF_NAME" >&2; exit 1 ;;
+          esac
+          echo "PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
+          echo "Publishing $PACKAGE from $GITHUB_REF_NAME"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Build package
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --outdir dist "packages/$PACKAGE"
+          python -m twine check --strict dist/*
+
+      - name: Publish with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
